@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas, Aly ❤️</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #050d16;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+canvas {
+  width: min(100vw, 900px);
+  height: auto;
+  display: block;
+}
+.message {
+  text-align: center;
+  margin-top: -12px;
+  padding: 0 15px 25px;
+}
+h1 {
+  font-size: clamp(27px, 7vw, 42px);
+  margin: 5px 0 15px;
+}
+.to {
+  color: #ffb6c1;
+  font-size: 21px;
+  font-weight: bold;
+  margin: 8px;
+}
+.from {
+  color: #ffd700;
+  font-size: 19px;
+  font-style: italic;
+  margin: 8px;
+}
+button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  border: 1px solid #8ccfff;
+  border-radius: 30px;
+  background: transparent;
+  color: white;
+  font-size: 15px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="tree" width="900" height="700"></canvas>
+
+<div class="message">
+  <h1>Merry Christmas ❤️</h1>
+  <div class="to">To: Aly</div>
+  <div class="from">From: Nuo ❤️</div>
+  <button id="musicButton">♫ Play Piano Music</button>
+</div>
+
+<script>
+const canvas = document.getElementById("tree");
+const ctx = canvas.getContext("2d");
+
+ctx.fillStyle = "#050d16";
+ctx.fillRect(0, 0, 900, 700);
+
+const cx = 450;
+const cy = 350;
+
+let seed = 20261225;
+function random() {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+}
+
+function gaussian() {
+  return Math.sqrt(-2 * Math.log(Math.max(random(), 0.00001)))
+    * Math.cos(2 * Math.PI * random());
+}
+
+for (let i = 0; i < 1800; i++) {
+  const t = Math.sqrt(random());
+  const r = 190 * t * (0.85 + random() * 0.15);
+  const a = t * 22 * Math.PI + gaussian() * 0.2;
+
+  const x = cx + Math.cos(a) * r;
+  const y = cy + 300 - 600 * t + gaussian() * 3;
+  const s = 1 + random() * 1.6;
+
+  const colors = ["#bff0ff", "#ffffff", "#5fb4ff"];
+  const color = colors[Math.floor(random() * colors.length)];
+
+  ctx.beginPath();
+  ctx.arc(x, y, s, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+</script>
+
+<script>
+// Original gentle piano-style melody
+let audio;
+let playing = false;
+let timer;
+let noteIndex = 0;
+
+const melody = [
+  523.25, 659.25, 783.99, 659.25,
+  587.33, 698.46, 880.00, 698.46,
+  523.25, 659.25, 783.99, 1046.50,
+  783.99, 659.25, 587.33, 523.25
+];
+
+function playNote(freq) {
+  const now = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+
+  osc.type = "sine";
+  osc.frequency.value = freq;
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.12, now + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start(now);
+  osc.stop(now + 1.15);
+}
+
+document.getElementById("musicButton").addEventListener("click", async () => {
+  const button = document.getElementById("musicButton");
+
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+
+  if (audio.state === "suspended") await audio.resume();
+
+  if (playing) {
+    clearInterval(timer);
+    playing = false;
+    button.textContent = "♫ Play Piano Music";
+    return;
+  }
+
+  playing = true;
+  button.textContent = "Ⅱ Pause Music";
+
+  playNote(melody[noteIndex]);
+  noteIndex = (noteIndex + 1) % melody.length;
+
+  timer = setInterval(() => {
+    playNote(melody[noteIndex]);
+    noteIndex = (noteIndex + 1) % melody.length;
+  }, 650);
+});
+</script>
+
+</body>
+</html>
