@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050d16">
 <title>Merry Christmas, Aly ♡</title>
 
@@ -16,82 +16,98 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
   min-height: 100vh;
   min-height: 100svh;
-  background: radial-gradient(ellipse at center, #10243a 0%, #050d16 75%);
-  color: white;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  overflow-x: hidden;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow-x: hidden;
   text-align: center;
+  color: white;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+
+  /* One continuous background: no canvas rectangle */
+  background:
+    radial-gradient(ellipse at 50% 42%, #17324d 0%, #0b1b2b 48%, #050d16 100%);
 }
 
 #tree {
-  width: 100%;
-  max-width: 900px;
-  height: auto;
   display: block;
+  width: min(100%, 900px);
+  height: auto;
+  aspect-ratio: 9 / 7;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
 }
 
 .message {
   width: 100%;
-  padding: 0 15px 35px;
-  margin-top: -5px;
+  padding: 0 15px max(30px, env(safe-area-inset-bottom));
+  margin-top: -12px;
   position: relative;
   z-index: 2;
 }
 
 h1 {
   font-family: 'Great Vibes', cursive;
-  font-size: clamp(48px, 12vw, 76px);
+  font-size: clamp(52px, 11vw, 82px);
   font-weight: normal;
-  margin: 0 0 12px;
-  color: #fff4dc;
-  text-shadow: 0 0 15px rgba(255, 220, 170, 0.3);
+  line-height: 1.15;
+  margin: 0 0 8px;
+  color: #fff3dc;
+  text-shadow:
+    0 0 8px rgba(255,255,255,.35),
+    0 0 25px rgba(255,215,160,.25);
 }
 
 .decoration {
-  color: #d9b978;
+  color: #e6ca91;
   font-size: 19px;
-  letter-spacing: 8px;
-  margin: 8px 0 16px;
+  letter-spacing: 7px;
+  margin: 5px 0 15px;
 }
 
 .to {
-  color: #f5c5d3;
-  font-size: 27px;
+  color: #ffd1df;
+  font-size: clamp(25px, 6vw, 31px);
   letter-spacing: 2px;
-  margin: 8px 0;
+  margin: 7px 0;
 }
 
 .from {
-  color: #e8cc8d;
-  font-size: 25px;
+  color: #f0d9a7;
+  font-size: clamp(23px, 5vw, 28px);
   font-style: italic;
-  letter-spacing: 1px;
-  margin: 8px 0 20px;
+  margin: 7px 0 17px;
 }
 
-button {
-  margin-top: 12px;
+#musicButton {
+  margin-top: 8px;
   padding: 12px 25px;
-  border: 1px solid #c9ad78;
-  border-radius: 30px;
-  background: rgba(255,255,255,0.04);
-  color: #f8e9c9;
+  border: 1px solid rgba(226,198,143,.8);
+  border-radius: 35px;
+  background: rgba(255,255,255,.06);
+  color: #fff0d0;
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 19px;
   letter-spacing: 1px;
   cursor: pointer;
+  backdrop-filter: blur(5px);
 }
 
-button:active {
-  background: rgba(255,255,255,0.12);
+#musicButton:active {
+  background: rgba(255,255,255,.17);
 }
 
 #snow {
@@ -101,6 +117,25 @@ button:active {
   height: 100%;
   pointer-events: none;
   z-index: 5;
+}
+
+@media (max-height: 700px) {
+  body {
+    justify-content: flex-start;
+  }
+
+  #tree {
+    width: min(100%, 620px);
+  }
+
+  .message {
+    margin-top: -8px;
+    padding-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(46px, 9vw, 65px);
+  }
 }
 </style>
 </head>
@@ -120,9 +155,9 @@ button:active {
 <canvas id="snow"></canvas>
 
 <script>
-// ==================================
-// 3D ROTATING CHRISTMAS TREE
-// ==================================
+// ======================================
+// ROTATING 3D CHRISTMAS TREE
+// ======================================
 
 const canvas = document.getElementById("tree");
 const ctx = canvas.getContext("2d");
@@ -164,8 +199,9 @@ let rotation = 0;
 
 function animateTree() {
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#050d16";
-  ctx.fillRect(0, 0, W, H);
+
+  // IMPORTANT: do not paint a rectangular canvas background.
+  // The website background remains visible through the canvas.
 
   rotation += 0.008;
 
@@ -192,18 +228,21 @@ function animateTree() {
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fillStyle = p.color;
+    ctx.shadowBlur = 5;
+    ctx.shadowColor = p.color;
     ctx.fill();
   });
 
+  ctx.shadowBlur = 0;
   requestAnimationFrame(animateTree);
 }
 
 animateTree();
 
 
-// ==================================
+// ======================================
 // FALLING SNOW
-// ==================================
+// ======================================
 
 const snowCanvas = document.getElementById("snow");
 const snowCtx = snowCanvas.getContext("2d");
@@ -225,12 +264,12 @@ function resizeSnow() {
 function createSnow() {
   flakes = [];
 
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 130; i++) {
     flakes.push({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
-      radius: Math.random() * 2.5 + 1,
-      speed: Math.random() * 1.2 + 0.5,
+      radius: Math.random() * 2.2 + 0.6,
+      speed: Math.random() * 1.3 + 0.5,
       wind: Math.random() * 0.8 - 0.4,
       opacity: Math.random() * 0.6 + 0.3
     });
@@ -238,23 +277,12 @@ function createSnow() {
 }
 
 function animateSnow() {
-  snowCtx.clearRect(
-    0, 0, window.innerWidth, window.innerHeight
-  );
+  snowCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
   flakes.forEach(flake => {
     snowCtx.beginPath();
-    snowCtx.arc(
-      flake.x,
-      flake.y,
-      flake.radius,
-      0,
-      Math.PI * 2
-    );
-
-    snowCtx.fillStyle =
-      `rgba(255,255,255,${flake.opacity})`;
-
+    snowCtx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255,255,255,${flake.opacity})`;
     snowCtx.fill();
 
     flake.y += flake.speed;
@@ -282,9 +310,9 @@ createSnow();
 animateSnow();
 
 
-// ==================================
+// ======================================
 // GENTLE PIANO MUSIC
-// ==================================
+// ======================================
 
 let audio;
 let playing = false;
