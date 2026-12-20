@@ -4,80 +4,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Merry Christmas, Aly ❤️</title>
+<meta name="theme-color" content="#050d16">
+<title>Merry Christmas, Aly ♡</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: #050d16;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at center, #10243a 0%, #050d16 75%);
   color: white;
-  font-family: Arial, sans-serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow-x: hidden;
+  text-align: center;
 }
-canvas {
-  width: min(100vw, 900px);
+
+#tree {
+  width: 100%;
+  max-width: 900px;
   height: auto;
   display: block;
 }
+
 .message {
-  text-align: center;
-  margin-top: -12px;
-  padding: 0 15px 25px;
+  width: 100%;
+  padding: 0 15px 35px;
+  margin-top: -5px;
+  position: relative;
+  z-index: 2;
 }
+
 h1 {
-  font-size: clamp(27px, 7vw, 42px);
-  margin: 5px 0 15px;
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(48px, 12vw, 76px);
+  font-weight: normal;
+  margin: 0 0 12px;
+  color: #fff4dc;
+  text-shadow: 0 0 15px rgba(255, 220, 170, 0.3);
 }
-.to {
-  color: #ffb6c1;
-  font-size: 21px;
-  font-weight: bold;
-  margin: 8px;
-}
-.from {
-  color: #ffd700;
+
+.decoration {
+  color: #d9b978;
   font-size: 19px;
-  font-style: italic;
-  margin: 8px;
+  letter-spacing: 8px;
+  margin: 8px 0 16px;
 }
+
+.to {
+  color: #f5c5d3;
+  font-size: 27px;
+  letter-spacing: 2px;
+  margin: 8px 0;
+}
+
+.from {
+  color: #e8cc8d;
+  font-size: 25px;
+  font-style: italic;
+  letter-spacing: 1px;
+  margin: 8px 0 20px;
+}
+
 button {
-  margin-top: 20px;
-  padding: 12px 24px;
-  border: 1px solid #8ccfff;
+  margin-top: 12px;
+  padding: 12px 25px;
+  border: 1px solid #c9ad78;
   border-radius: 30px;
-  background: transparent;
-  color: white;
-  font-size: 15px;
+  background: rgba(255,255,255,0.04);
+  color: #f8e9c9;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+button:active {
+  background: rgba(255,255,255,0.12);
+}
+
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
 }
 </style>
 </head>
+
 <body>
 
 <canvas id="tree" width="900" height="700"></canvas>
 
 <div class="message">
-  <h1>Merry Christmas ❤️</h1>
+  <h1>Merry Christmas</h1>
+  <div class="decoration">✧ · · · ♡ · · · ✧</div>
   <div class="to">To: Aly</div>
-  <div class="from">From: Nuo ❤️</div>
+  <div class="from">With love, Nuo ♡</div>
   <button id="musicButton">♫ Play Piano Music</button>
 </div>
 
+<canvas id="snow"></canvas>
+
 <script>
+// ==================================
+// 3D ROTATING CHRISTMAS TREE
+// ==================================
+
 const canvas = document.getElementById("tree");
 const ctx = canvas.getContext("2d");
 
-ctx.fillStyle = "#050d16";
-ctx.fillRect(0, 0, 900, 700);
-
-const cx = 450;
-const cy = 350;
+const W = 900;
+const H = 700;
+const cx = W / 2;
+const cy = H / 2;
 
 let seed = 20261225;
+
 function random() {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
@@ -88,27 +144,148 @@ function gaussian() {
     * Math.cos(2 * Math.PI * random());
 }
 
+const particles = [];
+
 for (let i = 0; i < 1800; i++) {
   const t = Math.sqrt(random());
   const r = 190 * t * (0.85 + random() * 0.15);
   const a = t * 22 * Math.PI + gaussian() * 0.2;
 
-  const x = cx + Math.cos(a) * r;
-  const y = cy + 300 - 600 * t + gaussian() * 3;
-  const s = 1 + random() * 1.6;
+  const y = cy - 300 + 600 * t + gaussian() * 3;
+  const size = 1 + random() * 1.6;
 
   const colors = ["#bff0ff", "#ffffff", "#5fb4ff"];
   const color = colors[Math.floor(random() * colors.length)];
 
-  ctx.beginPath();
-  ctx.arc(x, y, s, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.fill();
+  particles.push({ r, a, y, size, color });
 }
-</script>
 
-<script>
-// Original gentle piano-style melody
+let rotation = 0;
+
+function animateTree() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#050d16";
+  ctx.fillRect(0, 0, W, H);
+
+  rotation += 0.008;
+
+  const projected = particles.map(p => {
+    const angle = p.a + rotation;
+
+    const x3d = p.r * Math.cos(angle);
+    const z3d = p.r * Math.sin(angle);
+
+    const perspective = 700 / (700 + z3d);
+
+    return {
+      x: cx + x3d * perspective,
+      y: cy + (p.y - cy) * perspective,
+      size: p.size * perspective,
+      color: p.color,
+      depth: z3d
+    };
+  });
+
+  projected.sort((a, b) => a.depth - b.depth);
+
+  projected.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animateTree);
+}
+
+animateTree();
+
+
+// ==================================
+// FALLING SNOW
+// ==================================
+
+const snowCanvas = document.getElementById("snow");
+const snowCtx = snowCanvas.getContext("2d");
+
+let flakes = [];
+
+function resizeSnow() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  snowCanvas.width = window.innerWidth * dpr;
+  snowCanvas.height = window.innerHeight * dpr;
+
+  snowCanvas.style.width = window.innerWidth + "px";
+  snowCanvas.style.height = window.innerHeight + "px";
+
+  snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function createSnow() {
+  flakes = [];
+
+  for (let i = 0; i < 120; i++) {
+    flakes.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      radius: Math.random() * 2.5 + 1,
+      speed: Math.random() * 1.2 + 0.5,
+      wind: Math.random() * 0.8 - 0.4,
+      opacity: Math.random() * 0.6 + 0.3
+    });
+  }
+}
+
+function animateSnow() {
+  snowCtx.clearRect(
+    0, 0, window.innerWidth, window.innerHeight
+  );
+
+  flakes.forEach(flake => {
+    snowCtx.beginPath();
+    snowCtx.arc(
+      flake.x,
+      flake.y,
+      flake.radius,
+      0,
+      Math.PI * 2
+    );
+
+    snowCtx.fillStyle =
+      `rgba(255,255,255,${flake.opacity})`;
+
+    snowCtx.fill();
+
+    flake.y += flake.speed;
+    flake.x += flake.wind + Math.sin(flake.y * 0.01) * 0.3;
+
+    if (flake.y > window.innerHeight) {
+      flake.y = -5;
+      flake.x = Math.random() * window.innerWidth;
+    }
+
+    if (flake.x > window.innerWidth) flake.x = 0;
+    if (flake.x < 0) flake.x = window.innerWidth;
+  });
+
+  requestAnimationFrame(animateSnow);
+}
+
+window.addEventListener("resize", () => {
+  resizeSnow();
+  createSnow();
+});
+
+resizeSnow();
+createSnow();
+animateSnow();
+
+
+// ==================================
+// GENTLE PIANO MUSIC
+// ==================================
+
 let audio;
 let playing = false;
 let timer;
@@ -123,6 +300,7 @@ const melody = [
 
 function playNote(freq) {
   const now = audio.currentTime;
+
   const osc = audio.createOscillator();
   const gain = audio.createGain();
 
@@ -143,9 +321,13 @@ function playNote(freq) {
 document.getElementById("musicButton").addEventListener("click", async () => {
   const button = document.getElementById("musicButton");
 
-  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+  }
 
-  if (audio.state === "suspended") await audio.resume();
+  if (audio.state === "suspended") {
+    await audio.resume();
+  }
 
   if (playing) {
     clearInterval(timer);
